@@ -1,6 +1,15 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
+function Counter({ clickedPokemonArray, bestScore }) {
+  return (
+    <div className="counter">
+      <h2>Best Score:{bestScore}</h2>
+      <h2>Current Score:{clickedPokemonArray.length}</h2>
+    </div>
+  );
+}
+
 function App() {
   const [pokemonData, setPokemonData] = useState([]);
 
@@ -43,13 +52,21 @@ function App() {
   }
 
   const [clickedPokemon, setClickedPokemon] = useState([]);
+  const [bestScore, setBestScore] = useState(0);
 
   function clickHandler(e) {
     const pokemonId = e.currentTarget.id;
-    setClickedPokemon((prev) => [...prev, pokemonId]);
+    setClickedPokemon((prev) => {
+      if (clickedPokemon.includes(pokemonId)) {
+        return [];
+      }
+      const updated = [...prev, pokemonId];
+      setBestScore((best) => Math.max(best, updated.length));
+
+      return updated;
+    });
 
     setPokemonData((prev) => shuffleArray(prev));
-    console.log(clickedPokemon);
   }
 
   const cards = pokemonData.map((poke) => {
@@ -71,6 +88,10 @@ function App() {
   return (
     <>
       <h1>Memory Card</h1>
+      <Counter
+        clickedPokemonArray={clickedPokemon}
+        bestScore={bestScore}
+      ></Counter>
       <main>{cards}</main>
     </>
   );
